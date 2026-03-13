@@ -1,0 +1,18 @@
+    .toast {
+        padding: 12px 16px;
+        margin: 12px 0;
+        border-radius: 8px;
+        font-weight: bold;
+    }
+
+    .toast.error {
+        background-color: #ffe5e5;
+        color: #b00020;
+        border: 1px solid #f5b5b5;
+    }
+
+    .toast.success {
+        background-color: #e7f7e7;
+        color: #1f7a1f;
+        border: 1px solid #b7e0b7;
+    }

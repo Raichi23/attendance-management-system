@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ユーザー一覧</title>
+    <link rel="stylesheet" href="/css/Attendance.css">
+    <link rel="stylesheet" href="/css/toast.css">
+</head>
+<body>
+    <div class="page-container">
+
+        <h2 class="page-title">ユーザー一覧</h2>
+
+        <div class="page-actions">
+            <a href="/home" class="link">ホームへ戻る</a>
+            <a href="/admin/users/new" class="link">ユーザー追加へ</a>
+        </div>
+
+        <section class="page-card">
+            <h3 class="section-title">登録ユーザー</h3>
+
+            <div class="table-wrap">
+                <table class="compact-table">
+                    <tr>
+                        <th>ID</th>
+                        <th>ユーザーID</th>
+                        <th>権限</th>
+                        <th>勤務形態</th>
+                        <th>締日</th>
+                    </tr>
+
+                    <tr th:each="user : ${users}">
+                        <td th:text="${user.id}"></td>
+                        <td th:text="${user.userId}"></td>
+                        <td th:text="${user.role}"></td>
+                        <td th:text="${user.workSchedule != null ? user.workSchedule.name : '-'}"></td>
+                        <td th:text="${user.closingDay == 31 ? '末締め' : user.closingDay + '日締め'}"></td>
+                    </tr>
+                </table>
+            </div>
+        </section>
+    </div>
+
+</body>
+</html>

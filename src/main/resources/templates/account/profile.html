@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>プロフィール編集</title>
+    <link rel="stylesheet" href="/css/Attendance.css">
+</head>
+<body>
+    <div class="page-container">
+
+        <h2 class="page-title">プロフィール編集</h2>
+
+        <div class="page-actions">
+            <a href="/home" class="link">ホームへ戻る</a>
+            <a href="/account/password" class="link">パスワード変更へ</a>
+        </div>
+
+        <div th:if="${message}" class="message-box success">
+            <p th:text="${message}"></p>
+        </div>
+
+        <div th:if="${errorMessage}" class="message-box error">
+            <p th:text="${errorMessage}"></p>
+        </div>
+
+        <section class="page-card">
+            <h3 class="section-title">基本情報</h3>
+
+            <p>ユーザーID：<span th:text="${loginUser.userId}"></span></p>
+            <p>権限：<span th:text="${loginUser.role}"></span></p>
+        </section>
+
+        <section class="page-card">
+            <h3 class="section-title">勤務設定</h3>
+
+            <form th:action="@{/account/profile}"
+                  th:object="${userProfileForm}"
+                  method="post"
+                  class="adjust-form">
+
+                <div th:if="${#fields.hasErrors('*')}" class="message-box error">
+                    <p th:each="e : ${#fields.errors('*')}" th:text="${e}"></p>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>勤務形態</label>
+                        <select th:field="*{workScheduleId}">
+                            <option value="">選択してください</option>
+                            <option th:each="schedule : ${workSchedules}"
+                                    th:value="${schedule.id}"
+                                    th:text="${schedule.name}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>締日</label>
+                        <select th:field="*{closingDay}">
+                            <option value="">選択してください</option>
+                            <option value="15">15日締め</option>
+                            <option value="31">末締め</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="page-actions">
+                    <button type="submit" class="btn primary">更新する</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</body>
+</html>

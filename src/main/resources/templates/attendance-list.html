@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>勤怠一覧</title>
+    <link rel="stylesheet" href="/css/Attendance.css">
+</head>
+<body>
+    <div class="page-container">
+
+        <h2 class="page-title">勤怠一覧</h2>
+
+        <div class="page-actions">
+            <a href="/home" class="link">ホームへ戻る</a>
+            <a href="/attendance/edit-history" class="link">打刻修正履歴を見る</a>
+        </div>
+
+        <!-- メッセージ -->
+        <div th:if="${message}" class="message-box success">
+            <p th:text="${message}"></p>
+        </div>
+
+        <div th:if="${errorMessage}" class="message-box error">
+            <p th:text="${errorMessage}"></p>
+        </div>
+
+        <!-- 表示条件 -->
+        <section class="page-card">
+            <h3 class="section-title">表示条件</h3>
+
+            <form method="get" class="form-row">
+                <div class="form-group">
+                    <label>表示年月</label>
+                    <input type="month" name="yearMonth" th:value="${selectedYearMonth}">
+                </div>
+
+                <div class="form-group">
+                    <button class="btn primary" type="submit">表示</button>
+                </div>
+            </form>
+
+            <p>
+                集計期間：
+                <span th:text="${closingStart}"></span>
+                〜
+                <span th:text="${closingEnd}"></span>
+            </p>
+        </section>
+
+        <!-- 打刻修正 -->
+        <section class="page-card">
+            <h3 class="section-title">打刻修正</h3>
+
+            <form th:action="@{/attendance/adjust}" method="post" class="adjust-form">
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}" />
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>対象日</label>
+                        <input type="date" name="workDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>修正出勤</label>
+                        <input type="time" name="adjustedStartTime">
+                    </div>
+
+                    <div class="form-group">
+                        <label>修正退勤</label>
+                        <input type="time" name="adjustedEndTime">
+                    </div>
+
+                    <div class="form-group">
+                        <label>調整分(分)</label>
+                        <input type="number" name="adjustMinutes" value="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label>理由</label>
+                        <input type="text" name="adjustReason" required>
+                    </div>
+
+                    <div class="form-group">
+                        <button class="btn primary" type="submit">修正登録</button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- 勤怠一覧 -->
+        <section class="page-card">
+            <h3 class="section-title">勤怠一覧</h3>
+
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>日付</th>
+                        <th>曜日</th>
+                        <th>休日区分</th>
+                        <th>状態</th>
+                        <th>勤務形態</th>
+                        <th>所定出勤</th>
+                        <th>所定退勤</th>
+                        <th>出勤</th>
+                        <th>修正出勤</th>
+                        <th>休憩開始</th>
+                        <th>休憩終了</th>
+                        <th>外出</th>
+                        <th>戻り</th>
+                        <th>退勤</th>
+                        <th>修正退勤</th>
+                        <th>勤務時間</th>
+                        <th>遅刻</th>
+                        <th>早退</th>
+                        <th>残業</th>
+                        <th>深夜</th>
+                        <th>休出勤務</th>
+                        <th>休出深夜</th>
+                        <th>修正理由</th>
+                    </tr>
+
+                   <tr th:each="row : ${rows}"
+                        th:class="${(row.holiday ? 'is-holiday' : '') + ((row.adjustedCheckIn != null || row.adjustedCheckOut != null) ? ' is-adjusted' : '')}">
+
+                        <td th:text="${row.date}"></td>
+                        <td th:text="${row.weekday}"></td>
+                        <td th:text="${row.holidayName}"></td>
+                        <td th:text="${row.status}"></td>
+                        <td th:text="${row.workScheduleName}"></td>
+
+                        <td th:text="${row.scheduledStart != null ? #temporals.format(row.scheduledStart, 'HH:mm') : '-'}"></td>
+                        <td th:text="${row.scheduledEnd != null ? #temporals.format(row.scheduledEnd, 'HH:mm') : '-'}"></td>
+
+                        <td th:text="${row.checkIn != null ? #temporals.format(row.checkIn, 'HH:mm') : '-'}"></td>
+                        <td th:text="${row.adjustedCheckIn != null ? #temporals.format(row.adjustedCheckIn, 'HH:mm') : '-'}"></td>
+
+                        <td th:text="${row.breakStart != null ? #temporals.format(row.breakStart, 'HH:mm') : '-'}"></td>
+                        <td th:text="${row.breakEnd != null ? #temporals.format(row.breakEnd, 'HH:mm') : '-'}"></td>
+
+                        <td th:text="${row.outingStart != null ? #temporals.format(row.outingStart, 'HH:mm') : '-'}"></td>
+                        <td th:text="${row.outingEnd != null ? #temporals.format(row.outingEnd, 'HH:mm') : '-'}"></td>
+
+                        <td th:text="${row.checkOut != null ? #temporals.format(row.checkOut, 'HH:mm') : '-'}"></td>
+                        <td th:text="${row.adjustedCheckOut != null ? #temporals.format(row.adjustedCheckOut, 'HH:mm') : '-'}"></td>
+
+                        <td th:text="${row.workTime}"></td>
+                        <td th:text="${row.lateTime}"></td>
+                        <td th:text="${row.earlyLeaveTime}"></td>
+                        <td th:text="${row.overtimeTime}"></td>
+                        <td th:text="${row.nightWorkTime}"></td>
+                        <td th:text="${row.holidayWorkTime}"></td>
+                        <td th:text="${row.holidayNightWorkTime}"></td>
+                        <td th:text="${row.adjustReason}"></td>
+                    </tr>
+                </table>
+            </div>
+        </section>
+
+    </div>
+</body>
+</html>

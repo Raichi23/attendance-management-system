@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>有給申請</title>
+    <link rel="stylesheet" href="/css/Attendance.css">
+</head>
+<body>
+    <div class="page-container">
+
+        <h2 class="page-title">有給申請</h2>
+
+        <div class="page-actions">
+            <a href="/home" class="link">ホームへ戻る</a>
+        </div>
+
+        <div th:if="${errorMessage}" class="message-box error">
+            <p th:text="${errorMessage}"></p>
+        </div>
+
+        <div th:if="${message}" class="message-box success">
+            <p th:text="${message}"></p>
+        </div>
+
+        <div class="leave-page-grid">
+
+            <!-- 左：申請フォーム -->
+            <section class="page-card">
+                <h3 class="section-title">申請フォーム</h3>
+
+                <form th:action="@{/leave/apply}"
+                      th:object="${paidLeaveRequest}"
+                      method="post"
+                      class="adjust-form">
+
+                    <div th:if="${#fields.hasErrors('*')}" class="message-box error">
+                        <p th:each="e : ${#fields.errors('*')}" th:text="${e}"></p>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>種別</label>
+                            <select th:field="*{leaveType}" id="leaveType">
+                                <option value="">選択してください</option>
+                                <option value="FULL">全休</option>
+                                <option value="HALF_AM">午前休</option>
+                                <option value="HALF_PM">午後休</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>開始日</label>
+                            <input type="date" th:field="*{startDate}" id="startDate">
+                        </div>
+
+                        <div class="form-group">
+                            <label>終了日</label>
+                            <input type="date" th:field="*{endDate}" id="endDate">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group" style="flex:1;">
+                            <label>理由</label>
+                            <input type="text"
+                                   th:field="*{reason}"
+                                   required
+                                   placeholder="例：私用のため">
+                        </div>
+                    </div>
+
+                    <div th:if="${#fields.hasErrors('reason')}" class="message-box error">
+                        <p th:errors="*{reason}"></p>
+                    </div>
+
+                    <div class="page-actions">
+                        <button type="submit" class="btn primary">申請する</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- 右：案内 + 状態 -->
+            <section class="page-card">
+                <h3 class="section-title">申請情報</h3>
+
+                <div class="status-panel">
+                    <p class="status-label">現在の残日数</p>
+                    <p class="status-value">
+                        <span th:text="${remainingDays}"></span> 日
+                    </p>
+                </div>
+
+                <div class="status-panel preview-panel">
+                    <p class="status-label">この申請で使う予定</p>
+                    <p class="status-value">
+                        <span id="previewDays">0</span> 日
+                    </p>
+                </div>
+
+                <hr>
+
+                <h3 class="sub-title">申請案内</h3>
+                <div class="info-list">
+                    <p><strong>全休</strong> は開始日〜終了日で日数計算されます。</p>
+                    <p><strong>午前休 / 午後休</strong> は 0.5 日として計算されます。</p>
+                    <p>半休を選択した場合は、終了日は開始日に自動で合わせられます。</p>
+                    <p>残日数が不足している場合、申請は登録できません。</p>
+                    <p>申請後は承認待ちとなり、ホーム画面の履歴で状態を確認できます。</p>
+                </div>
+
+                <hr>
+
+                <h3 class="sub-title">入力のポイント</h3>
+                <div class="info-list">
+                    <p>理由は簡潔でOKです。</p>
+                    <p>対象期間に誤りがないか確認してから申請してください。</p>
+                    <p>同一期間の重複申請はエラーになります。</p>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    <script>
+        const leaveType = document.getElementById('leaveType');
+        const startDate = document.getElementById('startDate');
+        const endDate = document.getElementById('endDate');
+        const previewDays = document.getElementById('previewDays');
+
+        function syncHalfDayFields() {
+            const isHalf = leaveType.value === 'HALF_AM' || leaveType.value === 'HALF_PM';
+
+            if (isHalf) {
+                endDate.value = startDate.value;
+                endDate.readOnly = true;
+            } else {
+                endDate.readOnly = false;
+            }
+        }
+
+        function calculatePreviewDays() {
+            const type = leaveType.value;
+            const start = startDate.value;
+            const end = endDate.value;
+
+            if (!type || !start) {
+                previewDays.textContent = '0';
+                return;
+            }
+
+            if (type === 'HALF_AM' || type === 'HALF_PM') {
+                previewDays.textContent = '0.5';
+                return;
+            }
+
+            if (!end) {
+                previewDays.textContent = '0';
+                return;
+            }
+
+            const startObj = new Date(start);
+            const endObj = new Date(end);
+
+            if (endObj < startObj) {
+                previewDays.textContent = '0';
+                return;
+            }
+
+            const diffMs = endObj - startObj;
+            const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24)) + 1;
+
+            previewDays.textContent = diffDays;
+        }
+
+        leaveType.addEventListener('change', () => {
+            syncHalfDayFields();
+            calculatePreviewDays();
+        });
+
+        startDate.addEventListener('change', () => {
+            syncHalfDayFields();
+            calculatePreviewDays();
+        });
+
+        endDate.addEventListener('change', calculatePreviewDays);
+
+        syncHalfDayFields();
+        calculatePreviewDays();
+    </script>
+</body>
+</html>
